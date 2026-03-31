@@ -1,0 +1,661 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Skeleton shimmer animation - smooth and simple */
+@keyframes skeleton-shimmer {
+  0% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+.skeleton-shimmer {
+  background: hsl(var(--muted));
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CureVia.Ai Design System - Medical-grade healthcare interface */
+
+@layer base {
+  :root {
+    /* CureVia.Ai Brand Colors - Inspired by Logo */
+    --background: 180 30% 96%;
+    --foreground: 245 66% 24%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 245 66% 24%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 245 66% 24%;
+
+    /* Navy Blue Primary - from logo */
+    --primary: 245 66% 24%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 245 66% 20%;
+
+    /* Teal Secondary - from logo */
+    --secondary: 174 75% 40%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-hover: 174 75% 35%;
+
+    /* Purple Accent - from logo */
+    --accent: 260 35% 67%;
+    --accent-foreground: 245 66% 24%;
+    --accent-hover: 260 35% 60%;
+
+    /* Medical Red for alerts */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Neutral tones */
+    --muted: 180 20% 94%;
+    --muted-foreground: 245 20% 50%;
+
+    --border: 180 25% 88%;
+    --input: 180 25% 88%;
+    --ring: 174 75% 40%;
+
+    --radius: 0.75rem;
+
+    /* CureVia.Ai gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(245 66% 24%), hsl(245 66% 32%));
+    --gradient-secondary: linear-gradient(135deg, hsl(174 75% 40%), hsl(174 75% 48%));
+    --gradient-hero: linear-gradient(135deg, hsl(245 66% 24%) 0%, hsl(174 75% 40%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(174 75% 40%) 0%, hsl(260 35% 67%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(180 30% 98%) 100%);
+
+    /* CureVia.Ai shadows */
+    --shadow-teal: 0 4px 12px hsl(174 75% 40% / 0.15);
+    --shadow-navy: 0 4px 12px hsl(245 66% 24% / 0.1);
+    --shadow-elevated: 0 8px 25px hsl(174 75% 40% / 0.2);
+    --shadow-card: 0 2px 8px hsl(245 66% 24% / 0.08);
+
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Dark mode CureVia.Ai colors - Pure Black Theme */
+    --background: 0 0% 0%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 95%;
+    --primary: 174 75% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 174 75% 40%;
+    --secondary: 245 50% 40%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-hover: 245 50% 35%;
+    --accent: 260 40% 70%;
+    --accent-foreground: 0 0% 100%;
+    --accent-hover: 260 40% 65%;
+    --destructive: 0 62.8% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 174 75% 45%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 65%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 95%;
+
+    --sidebar-background: 0 0% 3%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 174 75% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 10%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 0 0% 15%;
+    --sidebar-ring: 174 75% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    @apply font-semibold;
+    letter-spacing: -0.025em;
+  }
+}
+
+@layer components {
+  .hero-gradient {
+    background: var(--gradient-hero);
+  }
+  
+  .accent-gradient {
+    background: var(--gradient-accent);
+  }
+  
+  .card-gradient {
+    background: var(--gradient-card);
+  }
+  
+  .teal-shadow {
+    box-shadow: var(--shadow-teal);
+  }
+  
+  .navy-shadow {
+    box-shadow: var(--shadow-navy);
+  }
+  
+  .elevated-shadow {
+    box-shadow: var(--shadow-elevated);
+  }
+  
+  .card-shadow {
+    box-shadow: var(--shadow-card);
+  }
+  
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  .transition-bounce {
+    transition: var(--transition-bounce);
+  }
+
+  .animate-scroll {
+    animation: scroll 20s linear infinite;
+  }
+
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-33.33%);
+    }
+  }
+
+  /* Hero Showcase - Cinematic stacked card animation */
+  .hero-showcase {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    perspective: 1200px;
+  }
+
+  .hero-showcase-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.92) translateY(20px) rotateX(4deg);
+    box-shadow: 0 25px 50px -12px hsl(var(--primary) / 0.3);
+    animation: hero-card-cycle 12s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes hero-card-cycle {
+    0% {
+      opacity: 0;
+      transform: scale(0.85) translateY(40px) rotateX(8deg);
+      filter: blur(4px);
+    }
+    5% {
+      opacity: 1;
+      transform: scale(1) translateY(0) rotateX(0deg);
+      filter: blur(0);
+    }
+    22% {
+      opacity: 1;
+      transform: scale(1) translateY(0) rotateX(0deg);
+      filter: blur(0);
+    }
+    27% {
+      opacity: 0;
+      transform: scale(1.05) translateY(-20px) rotateX(-4deg);
+      filter: blur(4px);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.85) translateY(40px) rotateX(8deg);
+      filter: blur(4px);
+    }
+  }
+
+  .hero-showcase-glow {
+    animation: hero-glow-shift 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-glow-shift {
+    0% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+    100% { opacity: 0.6; transform: scale(1.05) rotate(2deg); }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-20px) rotate(5deg);
+    }
+  }
+
+  @keyframes float-delayed {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-25px) rotate(-5deg);
+    }
+  }
+
+  @keyframes float-slow {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-15px) rotate(3deg);
+    }
+  }
+
+  /* Medical themed background */
+  .medical-bg {
+    position: relative;
+    background: linear-gradient(135deg, hsl(174 75% 45% / 0.05) 0%, hsl(245 66% 24% / 0.03) 100%);
+  }
+  
+  .medical-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 20% 30%, hsl(174 75% 40% / 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, hsl(245 66% 24% / 0.06) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent, transparent 35px, hsl(174 75% 40% / 0.02) 35px, hsl(174 75% 40% / 0.02) 70px);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  
+  .medical-pattern {
+    background-image: 
+      radial-gradient(circle, hsl(174 75% 40% / 0.03) 1px, transparent 1px),
+      radial-gradient(circle, hsl(245 66% 24% / 0.02) 1px, transparent 1px);
+    background-size: 30px 30px, 40px 40px;
+    background-position: 0 0, 15px 15px;
+  }
+
+  .floating-icon {
+    position: absolute;
+    opacity: 0.08;
+    pointer-events: none;
+    filter: blur(2px);
+  }
+
+  .float-animation {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .float-delayed-animation {
+    animation: float-delayed 7s ease-in-out infinite;
+  }
+
+  .float-slow-animation {
+    animation: float-slow 8s ease-in-out infinite;
+  }
+
+  /* Instagram-style loader animations */
+  @keyframes gradient-shift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes ping-slow {
+    0% {
+      transform: scale(1);
+      opacity: 0.3;
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 0.1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes pulse-slow {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes pulse-delayed {
+    0%, 100% {
+      opacity: 0.2;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(1.15);
+    }
+  }
+
+  @keyframes bounce-gentle {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes float-particle {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateY(-60px) scale(1.2);
+      opacity: 0.8;
+    }
+    90% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translateY(-120px) scale(0.8);
+      opacity: 0;
+    }
+  }
+
+  @keyframes gradient-text {
+    0%, 100% {
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+    }
+    50% {
+      background-size: 200% 200%;
+      background-position: 100% 50%;
+    }
+  }
+
+  .animate-gradient-shift {
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+  }
+
+  .animate-ping-slow {
+    animation: ping-slow 2s ease-in-out infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+
+  .animate-pulse-delayed {
+    animation: pulse-delayed 4s ease-in-out infinite 0.5s;
+  }
+
+  .animate-bounce-gentle {
+    animation: bounce-gentle 2s ease-in-out infinite;
+  }
+
+  .animate-float-particle {
+    animation: float-particle 3s ease-in-out infinite;
+  }
+
+  .animate-gradient-text {
+    animation: gradient-text 3s ease infinite;
+  }
+
+  .shimmer-effect {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(var(--primary) / 0.1) 50%,
+      transparent 100%
+    );
+    animation: shimmer 2s infinite;
+  }
+
+  .duration-400 {
+    transition-duration: 400ms;
+  }
+}
+
+/* Water Tracker Animations */
+@keyframes wave {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wave-slow {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.animate-wave {
+  animation: wave 3s linear infinite;
+}
+
+.animate-wave-slow {
+  animation: wave-slow 4s linear infinite;
+}
+
+.animate-bubble-1 {
+  animation: bubble-rise 3s ease-in infinite;
+}
+
+.animate-bubble-2 {
+  animation: bubble-rise 4s ease-in infinite;
+  animation-delay: 1s;
+}
+
+.animate-bubble-3 {
+  animation: bubble-rise 3.5s ease-in infinite;
+  animation-delay: 0.5s;
+}
+
+/* ===== Teamwork Animation System ===== */
+@keyframes teamwork-ring-expand {
+  0%, 100% { transform: scale(1); opacity: 0.15; }
+  50% { transform: scale(1.08); opacity: 0.3; }
+}
+
+@keyframes teamwork-ring-expand-2 {
+  0%, 100% { transform: scale(1); opacity: 0.1; }
+  50% { transform: scale(1.05); opacity: 0.2; }
+}
+
+@keyframes teamwork-node-appear {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes teamwork-icon-levitate {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(2px) rotate(2deg); }
+}
+
+@keyframes teamwork-label-fade {
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes teamwork-center-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 15px hsl(var(--primary) / 0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 8px 30px hsl(var(--primary) / 0.5); }
+}
+
+@keyframes teamwork-glow-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.3); }
+}
+
+@keyframes teamwork-line-draw {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  30% { opacity: 0.4; }
+  100% { stroke-dashoffset: 0; opacity: 0.4; }
+}
+
+@keyframes teamwork-line-pulse {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes teamwork-particle-drift {
+  0% { opacity: 0; transform: translateY(0) scale(0); }
+  20% { opacity: 0.6; transform: translateY(-10px) scale(1); }
+  80% { opacity: 0.4; transform: translateY(-40px) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0); }
+}
+
+@keyframes teamwork-data-travel {
+  0% { opacity: 0; transform: translate(0, 0) scale(0); }
+  10% { opacity: 1; transform: translate(-30px, -20px) scale(1); }
+  50% { opacity: 0.8; transform: translate(-70px, -40px) scale(1.2); }
+  90% { opacity: 0.3; transform: translate(-60px, -35px) scale(0.8); }
+  100% { opacity: 0; transform: translate(-70px, -40px) scale(0); }
+}
+
+@keyframes teamwork-grid-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 30px 30px; }
+}
+
+.teamwork-grid {
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.04) 1px, transparent 1px);
+  background-size: 30px 30px;
+  animation: teamwork-grid-move 8s linear infinite;
+}
+
+.teamwork-ring-1 {
+  animation: teamwork-ring-expand 4s ease-in-out infinite;
+}
+
+.teamwork-ring-2 {
+  animation: teamwork-ring-expand-2 5s ease-in-out infinite 0.5s;
+}
+
+.teamwork-ring-3 {
+  animation: teamwork-ring-expand-2 6s ease-in-out infinite 1s;
+}
+
+.teamwork-node {
+  animation: teamwork-node-appear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.teamwork-icon-float {
+  animation: teamwork-icon-levitate 3s ease-in-out infinite;
+}
+
+.teamwork-label {
+  animation: teamwork-label-fade 0.6s ease-out forwards;
+}
+
+.teamwork-center-pulse {
+  animation: teamwork-center-breathe 3s ease-in-out infinite;
+}
+
+.teamwork-glow {
+  animation: teamwork-glow-pulse 3s ease-in-out infinite;
+}
+
+.teamwork-line {
+  stroke: hsl(var(--primary));
+  stroke-width: 1;
+  opacity: 0.3;
+  animation: teamwork-line-draw 2s ease-out forwards, teamwork-line-pulse 3s ease-in-out infinite 2s;
+}
+
+.teamwork-line-cross {
+  stroke: hsl(var(--secondary));
+  stroke-width: 0.5;
+  opacity: 0.15;
+  animation: teamwork-line-pulse 4s ease-in-out infinite;
+}
+
+.teamwork-particle {
+  animation: teamwork-particle-drift 4s ease-in-out infinite;
+}
+
+.teamwork-data-dot {
+  animation: teamwork-data-travel 3s ease-in-out infinite;
+}
