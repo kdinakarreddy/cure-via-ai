@@ -96,25 +96,40 @@ const handler = async (req: Request): Promise<Response> => {
     
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Insert subscriber
-    const { error: insertError } = await supabase
+    // Check if already subscribed
+    const { data: existing } = await supabase
       .from("newsletter_subscribers")
-      .insert({ 
-        email: sanitizedEmail, 
-        name: sanitizedName,
-        is_active: false // Start as inactive until email confirmation
-      });
+      .select("id, is_active")
+      .eq("email", sanitizedEmail)
+      .maybeSingle();
 
-    if (insertError) {
-      if (insertError.code === "23505") {
-        // Duplicate email
-        return new Response(
-          JSON.stringify({ success: false, error: "already_subscribed" }),
-          { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
+    if (existing?.is_active) {
+      return new Response(
+        JSON.stringify({ success: false, error: "already_subscribed" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Insert or update subscriber
+    if (existing) {
+      // Re-activate inactive subscriber
+      await supabase
+        .from("newsletter_subscribers")
+        .update({ name: sanitizedName || existing.name, is_active: false })
+        .eq("id", existing.id);
+    } else {
+      const { error: insertError } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ 
+          email: sanitizedEmail, 
+          name: sanitizedName,
+          is_active: false
+        });
+
+      if (insertError) {
+        console.error("Database insert error:", insertError);
+        throw insertError;
       }
-      console.error("Database insert error:", insertError);
-      throw insertError;
     }
 
     // Send confirmation email
