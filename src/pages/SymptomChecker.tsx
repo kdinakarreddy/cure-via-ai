@@ -179,15 +179,24 @@ const SymptomChecker = () => {
           </div>
         ) : (
           <div className="max-w-3xl mx-auto space-y-4">
-            {messages.map((msg, idx) => (
-              <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                  msg.role === 'user' ? 'bg-primary text-primary-foreground ml-auto' : 'bg-card border'
-                }`}>
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+            {messages.map((msg, idx) => {
+              const conversationText = messages.slice(0, idx + 1).map(m => m.content).join(' ');
+              return (
+                <div key={idx}>
+                  <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                      msg.role === 'user' ? 'bg-primary text-primary-foreground ml-auto' : 'bg-card border'
+                    }`}>
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    </div>
+                  </div>
+                  <HospitalSuggestions
+                    symptoms={conversationText}
+                    visible={msg.role === 'assistant'}
+                  />
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {isLoading && (
               <div className="flex justify-center py-4">
                 <CompactLoader message="Analyzing symptoms..." submessage="Matching with health database" />
