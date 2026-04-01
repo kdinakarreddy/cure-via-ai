@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { CompactLoader } from '@/components/loading/CompactLoader';
 import { ChatInput } from '@/components/symptom-checker/ChatInput';
 import { VoiceOverlay } from '@/components/symptom-checker/VoiceOverlay';
+import { HospitalSuggestions } from '@/components/symptom-checker/HospitalSuggestions';
 import { useTextToSpeech } from '@/hooks/useVoice';
 import logo from '@/assets/logo-icon.png';
 
