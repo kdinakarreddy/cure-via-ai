@@ -180,6 +180,7 @@ const SymptomChecker = () => {
         ) : (
           <div className="max-w-3xl mx-auto space-y-4">
             {messages.map((msg, idx) => {
+              const isLastAssistant = msg.role === 'assistant' && !messages.slice(idx + 1).some(m => m.role === 'assistant');
               const conversationText = messages.slice(0, idx + 1).map(m => m.content).join(' ');
               return (
                 <div key={idx}>
@@ -190,10 +191,12 @@ const SymptomChecker = () => {
                       <p className="whitespace-pre-wrap">{msg.content}</p>
                     </div>
                   </div>
-                  <HospitalSuggestions
-                    symptoms={conversationText}
-                    visible={msg.role === 'assistant'}
-                  />
+                  {isLastAssistant && (
+                    <HospitalSuggestions
+                      symptoms={conversationText}
+                      visible={true}
+                    />
+                  )}
                 </div>
               );
             })}
