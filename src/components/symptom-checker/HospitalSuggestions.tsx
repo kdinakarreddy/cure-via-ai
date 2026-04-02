@@ -221,6 +221,8 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
 
   if (!visible) return null;
 
+  return (
+    <div className="mt-2">
       <AnimatePresence>
         {isOpen && (
           <motion.div
