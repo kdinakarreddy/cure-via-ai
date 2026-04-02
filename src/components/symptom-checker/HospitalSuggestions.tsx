@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Building2, MapPin, Phone, Star, ExternalLink, Loader2, Stethoscope } from 'lucide-react';
+import { MapPin, Phone, Star, ExternalLink, Loader2, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
