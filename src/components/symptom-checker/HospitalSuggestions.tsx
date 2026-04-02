@@ -145,14 +145,10 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
   const [matchedSpecs, setMatchedSpecs] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const hasFetched = useRef(false);
   const { toast } = useToast();
 
   const fetchSuggestions = async () => {
-    if (isOpen && hospitals.length > 0) {
-      setIsOpen(false);
-      return;
-    }
-
     setIsLoading(true);
     setIsOpen(true);
 
@@ -160,7 +156,6 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
       const specs = matchSpecializations(symptoms);
       setMatchedSpecs(specs);
 
-      // Fetch specialization IDs
       const { data: specData, error: specError } = await supabase
         .from('specializations')
         .select('id, name')
@@ -174,7 +169,6 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
 
       const specIds = specData.map(s => s.id);
 
-      // Fetch hospital IDs that have these specializations
       const { data: hsData, error: hsError } = await supabase
         .from('hospital_specializations')
         .select('hospital_id, specialization_id')
@@ -189,7 +183,6 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
         return;
       }
 
-      // Fetch hospitals
       const { data: hospitalData, error: hError } = await supabase
         .from('hospitals')
         .select('id, name, address, city, hospital_type, phone, emergency_contact, website, rating')
@@ -200,7 +193,6 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
 
       if (hError) throw hError;
 
-      // Map specializations to hospitals
       const specMap = new Map(specData.map(s => [s.id, s.name]));
       const result: Hospital[] = (hospitalData || []).map(h => ({
         ...h,
@@ -219,24 +211,15 @@ export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsPr
     }
   };
 
-  if (!visible) return null;
+  // Auto-fetch when component becomes visible
+  useEffect(() => {
+    if (visible && !hasFetched.current) {
+      hasFetched.current = true;
+      fetchSuggestions();
+    }
+  }, [visible]);
 
-  return (
-    <div className="mt-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={fetchSuggestions}
-        disabled={isLoading}
-        className="gap-2 border-primary/30 hover:bg-primary/10 text-primary"
-      >
-        {isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : (
-          <Building2 className="w-4 h-4" />
-        )}
-        {isOpen && hospitals.length > 0 ? 'Hide Suggestions' : 'Hospital Suggestion'}
-      </Button>
+  if (!visible) return null;
 
       <AnimatePresence>
         {isOpen && (
