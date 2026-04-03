@@ -145,17 +145,6 @@ const Profile = () => {
 
     setIsChangingPassword(true);
     try {
-      // Verify current password by re-signing in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user?.email || '',
-        password: passwordData.currentPassword,
-      });
-
-      if (signInError) {
-        toast({ title: 'Error', description: 'Current password is incorrect', variant: 'destructive' });
-        return;
-      }
-
       const { error } = await supabase.auth.updateUser({
         password: passwordData.newPassword,
       });
