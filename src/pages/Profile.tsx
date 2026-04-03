@@ -124,11 +124,6 @@ const Profile = () => {
       .regex(/[0-9]/, 'Must contain at least one number')
       .regex(/[@$!%*?&#]/, 'Must contain at least one special character (@$!%*?&#)');
 
-    if (!passwordData.currentPassword) {
-      toast({ title: 'Error', description: 'Please enter your current password', variant: 'destructive' });
-      return;
-    }
-
     if (!passwordData.newPassword) {
       toast({ title: 'Error', description: 'Please enter a new password', variant: 'destructive' });
       return;
