@@ -63,7 +63,7 @@ function useAutoResizeTextarea({ minHeight, maxHeight }: { minHeight: number; ma
 
 export function ChatInput({ value, onChange, onSend, isLoading, isListening, onToggleMic, micSupported }: ChatInputProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const { textareaRef, adjustHeight } = useAutoResizeTextarea({ minHeight: 52, maxHeight: 180 });
+  const { textareaRef, adjustHeight } = useAutoResizeTextarea({ minHeight: 44, maxHeight: 180 });
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -82,80 +82,79 @@ export function ChatInput({ value, onChange, onSend, isLoading, isListening, onT
 
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <div className="rounded-xl border border-border bg-card shadow-lg overflow-hidden">
-        <div className="relative">
-          <Textarea
-            ref={textareaRef}
-            value={value}
-            onChange={(e) => { onChange(e.target.value); adjustHeight(); }}
-            onKeyDown={handleKeyDown}
-            disabled={isLoading}
-            placeholder="Describe your symptoms..."
-            className={cn(
-              "w-full px-4 py-3",
-              "resize-none",
-              "bg-transparent",
-              "border-none",
-              "text-foreground text-sm",
-              "focus:outline-none",
-              "focus-visible:ring-0 focus-visible:ring-offset-0",
-              "placeholder:text-muted-foreground placeholder:text-sm",
-              "min-h-[52px]"
-            )}
-            style={{ overflow: "hidden" }}
-          />
-        </div>
-        <div className="flex items-center justify-between px-3 pb-3">
-          <div className="flex items-center gap-2">
+      <div className="relative flex items-end gap-2">
+        <Textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(e) => { onChange(e.target.value); adjustHeight(); }}
+          onKeyDown={handleKeyDown}
+          disabled={isLoading}
+          placeholder="Describe your symptoms..."
+          className={cn(
+            "flex-1 px-4 py-3 pr-12",
+            "resize-none",
+            "rounded-2xl",
+            "bg-muted/60 dark:bg-muted/30",
+            "border border-border/50",
+            "text-foreground text-sm",
+            "focus:outline-none focus:border-primary/50",
+            "focus-visible:ring-1 focus-visible:ring-primary/30 focus-visible:ring-offset-0",
+            "placeholder:text-muted-foreground placeholder:text-sm",
+            "min-h-[44px]",
+            "transition-colors"
+          )}
+          style={{ overflow: "hidden" }}
+        />
+        <div className="absolute right-2 bottom-1.5 flex items-center gap-1.5">
+          {micSupported && onToggleMic && (
             <button
               type="button"
-              onClick={() => setShowSuggestions(prev => !prev)}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <Lightbulb className="w-3.5 h-3.5" />
-              Try a suggestion
-            </button>
-          </div>
-          <div className="flex items-center gap-2">
-            {micSupported && onToggleMic && (
-              <button
-                type="button"
-                onClick={onToggleMic}
-                className={cn(
-                  "p-2 rounded-lg text-sm transition-all border",
-                  isListening
-                    ? "bg-destructive text-destructive-foreground border-destructive animate-pulse"
-                    : "text-muted-foreground border-border bg-muted/50 hover:bg-accent hover:text-foreground"
-                )}
-              >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                <span className="sr-only">{isListening ? 'Stop recording' : 'Start recording'}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => { if (value.trim() && !isLoading) { onSend(); adjustHeight(true); } }}
-              disabled={isLoading || !value.trim()}
+              onClick={onToggleMic}
               className={cn(
-                "p-2 rounded-lg text-sm transition-all border",
-                value.trim() && !isLoading
-                  ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
-                  : "text-muted-foreground border-border bg-muted/50 cursor-not-allowed"
+                "p-1.5 rounded-full transition-all",
+                isListening
+                  ? "bg-destructive text-destructive-foreground animate-pulse"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >
-              {isLoading ? (
-                <Heart className="w-4 h-4 text-destructive fill-destructive animate-heartbeat" />
-              ) : (
-                <ArrowUpIcon className="w-4 h-4" />
-              )}
-              <span className="sr-only">Send</span>
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              <span className="sr-only">{isListening ? 'Stop recording' : 'Start recording'}</span>
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={() => { if (value.trim() && !isLoading) { onSend(); adjustHeight(true); } }}
+            disabled={isLoading || !value.trim()}
+            className={cn(
+              "p-1.5 rounded-full transition-all",
+              value.trim() && !isLoading
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "text-muted-foreground cursor-not-allowed"
+            )}
+          >
+            {isLoading ? (
+              <Heart className="w-4 h-4 text-destructive fill-destructive animate-heartbeat" />
+            ) : (
+              <ArrowUpIcon className="w-4 h-4" />
+            )}
+            <span className="sr-only">Send</span>
+          </button>
         </div>
       </div>
 
+      <div className="flex items-center justify-center mt-2">
+        <button
+          type="button"
+          onClick={() => setShowSuggestions(prev => !prev)}
+          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
+        >
+          <Lightbulb className="w-3.5 h-3.5" />
+          Try a suggestion
+        </button>
+      </div>
+
       {showSuggestions && (
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-3 animate-fade-in">
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-2 animate-fade-in">
           {SYMPTOM_SUGGESTIONS.map((s, idx) => (
             <button
               key={idx}
@@ -170,7 +169,7 @@ export function ChatInput({ value, onChange, onSend, isLoading, isListening, onT
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground text-center mt-3">
+      <p className="text-xs text-muted-foreground text-center mt-2">
         * This tool provides general guidance only. Consult healthcare professionals for serious concerns.
       </p>
     </div>

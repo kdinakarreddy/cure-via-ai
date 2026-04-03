@@ -134,26 +134,31 @@ export function ChatHistorySidebar({
   return (
     <>
       {/* Toggle button when collapsed */}
-      {!isOpen && (
-        <motion.button
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          onClick={() => setIsOpen(true)}
-          className="fixed left-2 top-20 z-50 p-2 rounded-lg bg-card border border-border shadow-md hover:bg-accent transition-colors"
-          title="Open chat history"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </motion.button>
-      )}
-
       <AnimatePresence>
+        {!isOpen && (
+          <motion.button
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.15 }}
+            onClick={() => setIsOpen(true)}
+            className="fixed left-2 top-20 z-50 p-2 rounded-lg bg-card border border-border shadow-md hover:bg-accent transition-colors"
+            title="Open chat history"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait">
         {isOpen && (
           <motion.aside
+            key="sidebar"
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: 280, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="h-full border-r border-border bg-card/80 backdrop-blur-sm flex flex-col overflow-hidden relative z-20 shrink-0"
+            className="h-screen sticky top-0 border-r border-border bg-card/80 backdrop-blur-sm flex flex-col overflow-hidden relative z-20 shrink-0"
           >
             {/* Sidebar Header */}
             <div className="p-3 border-b border-border flex items-center justify-between gap-2">
@@ -212,13 +217,13 @@ export function ChatHistorySidebar({
                             <span className="truncate flex-1">{session.preview}</span>
                             <button
                               onClick={(e) => handleDelete(e, session.id)}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10 hover:text-destructive shrink-0"
+                              className="p-1 rounded hover:bg-destructive/10 hover:text-destructive text-muted-foreground/60 shrink-0 transition-colors"
                               title="Delete conversation"
                             >
                               {deletingId === session.id ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                               ) : (
-                                <Trash2 className="w-3 h-3" />
+                                <Trash2 className="w-3.5 h-3.5" />
                               )}
                             </button>
                           </motion.button>
