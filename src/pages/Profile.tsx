@@ -24,7 +24,6 @@ const Profile = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [showCurrentPassword, setShowCurrentPassword] = useState(true);
   const [showNewPassword, setShowNewPassword] = useState(true);
   const [showConfirmPassword, setShowConfirmPassword] = useState(true);
   const [formData, setFormData] = useState({
@@ -37,7 +36,6 @@ const Profile = () => {
     avatarUrl: '' as string | null,
   });
   const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
@@ -124,11 +122,6 @@ const Profile = () => {
       .regex(/[0-9]/, 'Must contain at least one number')
       .regex(/[@$!%*?&#]/, 'Must contain at least one special character (@$!%*?&#)');
 
-    if (!passwordData.currentPassword) {
-      toast({ title: 'Error', description: 'Please enter your current password', variant: 'destructive' });
-      return;
-    }
-
     if (!passwordData.newPassword) {
       toast({ title: 'Error', description: 'Please enter a new password', variant: 'destructive' });
       return;
@@ -150,17 +143,6 @@ const Profile = () => {
 
     setIsChangingPassword(true);
     try {
-      // Verify current password by re-signing in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user?.email || '',
-        password: passwordData.currentPassword,
-      });
-
-      if (signInError) {
-        toast({ title: 'Error', description: 'Current password is incorrect', variant: 'destructive' });
-        return;
-      }
-
       const { error } = await supabase.auth.updateUser({
         password: passwordData.newPassword,
       });
@@ -168,7 +150,7 @@ const Profile = () => {
       if (error) throw error;
 
       toast({ title: 'Success', description: 'Password changed successfully' });
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordData({ newPassword: '', confirmPassword: '' });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to change password', variant: 'destructive' });
     } finally {
@@ -256,26 +238,6 @@ const Profile = () => {
               <h3 className="text-sm font-medium mb-4">Change Password</h3>
               
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="currentPassword"
-                      type={showCurrentPassword ? 'text' : 'password'}
-                      value={passwordData.currentPassword}
-                      onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                      placeholder="Enter current password"
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
                 <div className="space-y-2">
                   <Label htmlFor="newPassword">New Password</Label>
                   <div className="relative">
