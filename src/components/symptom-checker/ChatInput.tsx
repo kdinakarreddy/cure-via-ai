@@ -82,7 +82,7 @@ export function ChatInput({ value, onChange, onSend, isLoading, isListening, onT
 
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <div className="rounded-xl border border-border bg-card shadow-lg overflow-hidden">
+      <div className="rounded-xl border border-border/50 bg-transparent backdrop-blur-sm overflow-hidden">
         <div className="relative">
           <Textarea
             ref={textareaRef}
