@@ -152,7 +152,7 @@ const Profile = () => {
       if (error) throw error;
 
       toast({ title: 'Success', description: 'Password changed successfully' });
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordData({ newPassword: '', confirmPassword: '' });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to change password', variant: 'destructive' });
     } finally {
