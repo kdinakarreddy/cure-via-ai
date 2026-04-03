@@ -37,7 +37,6 @@ const Profile = () => {
     avatarUrl: '' as string | null,
   });
   const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
