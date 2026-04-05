@@ -278,10 +278,13 @@ const Dashboard = () => {
       </section>
 
       {/* Health Analytics & Hospital Network */}
-      <section className="container mx-auto px-4 py-8 relative z-10">
+      <section ref={hospitalRef} className="container mx-auto px-4 py-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <HealthAnalyticsCompact />
-          <HospitalNetworkCompact />
+          <HospitalNetworkCompact 
+            initialSearch={symptomQuery} 
+            autoOpen={!!symptomQuery} 
+          />
         </div>
       </section>
 
