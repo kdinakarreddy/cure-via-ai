@@ -7,10 +7,15 @@ interface HospitalSuggestionsProps {
   visible: boolean;
 }
 
-export function HospitalSuggestions({ visible }: HospitalSuggestionsProps) {
+export function HospitalSuggestions({ symptoms, visible }: HospitalSuggestionsProps) {
   const navigate = useNavigate();
 
   if (!visible) return null;
+
+  const handleClick = () => {
+    const params = new URLSearchParams({ symptoms: symptoms.slice(0, 500) });
+    navigate(`/dashboard?${params.toString()}`);
+  };
 
   return (
     <motion.div
@@ -20,7 +25,7 @@ export function HospitalSuggestions({ visible }: HospitalSuggestionsProps) {
       className="mt-3 flex justify-start"
     >
       <button
-        onClick={() => navigate('/dashboard')}
+        onClick={handleClick}
         className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 hover:underline transition-colors cursor-pointer bg-transparent border-none p-0"
       >
         <Building2 className="w-4 h-4" />
