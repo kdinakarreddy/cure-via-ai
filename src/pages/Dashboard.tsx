@@ -44,11 +44,14 @@ const heroImages = [{
   alt: "Personalized Health"
 }];
 const Dashboard = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const symptomQuery = searchParams.get('symptoms') || '';
   const [symptomInput, setSymptomInput] = useState('');
   const [userName, setUserName] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
   const healthProfileRef = useRef<HTMLElement>(null);
+  const hospitalRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
   const {
     toast
