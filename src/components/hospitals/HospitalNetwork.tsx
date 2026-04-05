@@ -130,6 +130,14 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
       : `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
   };
 
+  // When initialSearch (symptoms) is provided, extract matching specializations
+  useEffect(() => {
+    if (initialSearch) {
+      const matched = getSpecializationsFromSymptoms(initialSearch);
+      setSymptomSpecializations(matched);
+    }
+  }, [initialSearch]);
+
   useEffect(() => {
     fetchData();
   }, []);
