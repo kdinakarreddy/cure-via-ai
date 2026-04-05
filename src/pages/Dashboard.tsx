@@ -68,6 +68,15 @@ const Dashboard = () => {
       });
     }
   }, [session, isLoading, navigate]);
+
+  // Auto-scroll to hospital section when coming from symptom checker
+  useEffect(() => {
+    if (symptomQuery && hospitalRef.current) {
+      setTimeout(() => {
+        hospitalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 500);
+    }
+  }, [symptomQuery]);
   useEffect(() => {
     const fetchUserName = async () => {
       if (user) {
