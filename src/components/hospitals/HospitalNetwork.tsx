@@ -188,17 +188,42 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
     }
   };
 
-  const filteredHospitals = hospitals.filter(hospital => {
-    const matchesSearch = hospital.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      hospital.address.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
-    
-    const matchesSpecialization = selectedSpecialization === 'all' || 
-      hospital.specializations?.some(s => s.id === selectedSpecialization);
+  const filteredHospitals = (() => {
+    let results = hospitals.filter(hospital => {
+      const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
+      const matchesSpecialization = selectedSpecialization === 'all' || 
+        hospital.specializations?.some(s => s.id === selectedSpecialization);
 
-    return matchesSearch && matchesType && matchesSpecialization;
-  });
+      // When symptom-based filtering is active, match by specialization names
+      if (symptomSpecializations.length > 0 && !searchQuery) {
+        const matchesSymptom = hospital.specializations?.some(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        );
+        return matchesSymptom && matchesType && matchesSpecialization;
+      }
+
+      const matchesSearch = !searchQuery || 
+        hospital.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        hospital.address.toLowerCase().includes(searchQuery.toLowerCase());
+
+      return matchesSearch && matchesType && matchesSpecialization;
+    });
+
+    // Sort symptom-matched hospitals: those matching more specializations first
+    if (symptomSpecializations.length > 0) {
+      results.sort((a, b) => {
+        const aCount = a.specializations?.filter(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        ).length || 0;
+        const bCount = b.specializations?.filter(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        ).length || 0;
+        return bCount - aCount;
+      });
+    }
+
+    return results;
+  })();
 
   const hospitalsWithLocation = filteredHospitals.filter(h => h.latitude && h.longitude);
   const displayedHospitals = filteredHospitals.slice(0, visibleCount);
