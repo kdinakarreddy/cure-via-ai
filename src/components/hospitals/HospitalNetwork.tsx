@@ -417,6 +417,26 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
         <CardDescription>
           Access to {hospitals.length} top hospitals and healthcare facilities in Hyderabad, Telangana
         </CardDescription>
+        {symptomSpecializations.length > 0 && (
+          <div className="mt-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
+            <p className="text-sm font-medium text-primary mb-1">
+              🏥 Showing hospitals matching your symptoms
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {symptomSpecializations.map((spec) => (
+                <Badge key={spec} variant="secondary" className="text-xs">
+                  {spec}
+                </Badge>
+              ))}
+            </div>
+            <button 
+              onClick={() => { setSymptomSpecializations([]); setSearchQuery(''); }}
+              className="text-xs text-muted-foreground hover:text-foreground mt-1 underline"
+            >
+              Clear symptom filter
+            </button>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Filters */}
