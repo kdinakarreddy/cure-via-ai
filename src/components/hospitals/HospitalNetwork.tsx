@@ -42,11 +42,63 @@ interface Hospital {
 
 const HYDERABAD_CENTER = { lat: 17.385, lng: 78.4867 };
 
-export const HospitalNetwork = () => {
+interface HospitalNetworkProps {
+  initialSearch?: string;
+}
+
+// Map common symptom keywords to specialization names
+const SYMPTOM_SPECIALIZATION_MAP: Record<string, string[]> = {
+  'headache': ['Neurology', 'General Medicine'],
+  'dizzy': ['Neurology', 'ENT'],
+  'dizziness': ['Neurology', 'ENT'],
+  'heart': ['Cardiology'],
+  'chest pain': ['Cardiology', 'Emergency Medicine'],
+  'breathing': ['Pulmonology', 'Emergency Medicine'],
+  'cough': ['Pulmonology', 'General Medicine'],
+  'stomach': ['Gastroenterology', 'General Medicine'],
+  'skin': ['Dermatology'],
+  'rash': ['Dermatology'],
+  'bone': ['Orthopedics'],
+  'back pain': ['Orthopedics', 'Neurology'],
+  'joint': ['Orthopedics', 'Rheumatology'],
+  'eye': ['Ophthalmology'],
+  'vision': ['Ophthalmology'],
+  'ear': ['ENT'],
+  'throat': ['ENT', 'General Medicine'],
+  'fever': ['General Medicine', 'Internal Medicine'],
+  'anxiety': ['Psychiatry', 'Neurology'],
+  'stress': ['Psychiatry'],
+  'depression': ['Psychiatry'],
+  'sleep': ['Neurology', 'Psychiatry'],
+  'pregnancy': ['Obstetrics & Gynecology', 'Gynecology'],
+  'kidney': ['Nephrology', 'Urology'],
+  'urinary': ['Urology', 'Nephrology'],
+  'diabetes': ['Endocrinology', 'General Medicine'],
+  'thyroid': ['Endocrinology'],
+  'cancer': ['Oncology'],
+  'blood': ['Hematology', 'General Medicine'],
+  'child': ['Pediatrics'],
+  'teeth': ['Dental'],
+  'dental': ['Dental'],
+  'fracture': ['Orthopedics', 'Emergency Medicine'],
+};
+
+function getSpecializationsFromSymptoms(symptoms: string): string[] {
+  const lower = symptoms.toLowerCase();
+  const matched = new Set<string>();
+  for (const [keyword, specs] of Object.entries(SYMPTOM_SPECIALIZATION_MAP)) {
+    if (lower.includes(keyword)) {
+      specs.forEach(s => matched.add(s));
+    }
+  }
+  return Array.from(matched);
+}
+
+export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch || '');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [expandedHospital, setExpandedHospital] = useState<string | null>(null);
@@ -54,6 +106,7 @@ export const HospitalNetwork = () => {
   const [activeTab, setActiveTab] = useState('list');
   const [selectedMarker, setSelectedMarker] = useState<Hospital | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [symptomSpecializations, setSymptomSpecializations] = useState<string[]>([]);
 
   const getUserLocation = () => {
     if (navigator.geolocation) {
