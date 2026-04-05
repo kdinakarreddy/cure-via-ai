@@ -170,9 +170,6 @@ export function ChatInput({ value, onChange, onSend, isLoading, isListening, onT
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground text-center mt-2">
-        * This tool provides general guidance only. Consult healthcare professionals for serious concerns.
-      </p>
     </div>
   );
 }
