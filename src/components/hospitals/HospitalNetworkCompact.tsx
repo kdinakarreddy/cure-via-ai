@@ -6,11 +6,22 @@ import { HospitalNetwork } from './HospitalNetwork';
 import { supabase } from '@/integrations/supabase/client';
 import hospitalGraphic from '@/assets/hospital-graphic.jpg';
 
-export const HospitalNetworkCompact = () => {
+interface HospitalNetworkCompactProps {
+  initialSearch?: string;
+  autoOpen?: boolean;
+}
+
+export const HospitalNetworkCompact = ({ initialSearch, autoOpen }: HospitalNetworkCompactProps) => {
   const [hospitalCount, setHospitalCount] = useState(0);
   const [avgRating, setAvgRating] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (autoOpen) {
+      setIsOpen(true);
+    }
+  }, [autoOpen]);
 
   useEffect(() => {
     loadHospitalStats();
@@ -77,7 +88,7 @@ export const HospitalNetworkCompact = () => {
       
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto p-0 border-0 bg-transparent">
-          <HospitalNetwork />
+          <HospitalNetwork initialSearch={initialSearch} />
         </DialogContent>
       </Dialog>
     </>

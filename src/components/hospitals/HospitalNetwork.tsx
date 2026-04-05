@@ -42,11 +42,63 @@ interface Hospital {
 
 const HYDERABAD_CENTER = { lat: 17.385, lng: 78.4867 };
 
-export const HospitalNetwork = () => {
+interface HospitalNetworkProps {
+  initialSearch?: string;
+}
+
+// Map common symptom keywords to specialization names
+const SYMPTOM_SPECIALIZATION_MAP: Record<string, string[]> = {
+  'headache': ['Neurology', 'General Medicine'],
+  'dizzy': ['Neurology', 'ENT'],
+  'dizziness': ['Neurology', 'ENT'],
+  'heart': ['Cardiology'],
+  'chest pain': ['Cardiology', 'Emergency Medicine'],
+  'breathing': ['Pulmonology', 'Emergency Medicine'],
+  'cough': ['Pulmonology', 'General Medicine'],
+  'stomach': ['Gastroenterology', 'General Medicine'],
+  'skin': ['Dermatology'],
+  'rash': ['Dermatology'],
+  'bone': ['Orthopedics'],
+  'back pain': ['Orthopedics', 'Neurology'],
+  'joint': ['Orthopedics', 'Rheumatology'],
+  'eye': ['Ophthalmology'],
+  'vision': ['Ophthalmology'],
+  'ear': ['ENT'],
+  'throat': ['ENT', 'General Medicine'],
+  'fever': ['General Medicine', 'Internal Medicine'],
+  'anxiety': ['Psychiatry', 'Neurology'],
+  'stress': ['Psychiatry'],
+  'depression': ['Psychiatry'],
+  'sleep': ['Neurology', 'Psychiatry'],
+  'pregnancy': ['Obstetrics & Gynecology', 'Gynecology'],
+  'kidney': ['Nephrology', 'Urology'],
+  'urinary': ['Urology', 'Nephrology'],
+  'diabetes': ['Endocrinology', 'General Medicine'],
+  'thyroid': ['Endocrinology'],
+  'cancer': ['Oncology'],
+  'blood': ['Hematology', 'General Medicine'],
+  'child': ['Pediatrics'],
+  'teeth': ['Dental'],
+  'dental': ['Dental'],
+  'fracture': ['Orthopedics', 'Emergency Medicine'],
+};
+
+function getSpecializationsFromSymptoms(symptoms: string): string[] {
+  const lower = symptoms.toLowerCase();
+  const matched = new Set<string>();
+  for (const [keyword, specs] of Object.entries(SYMPTOM_SPECIALIZATION_MAP)) {
+    if (lower.includes(keyword)) {
+      specs.forEach(s => matched.add(s));
+    }
+  }
+  return Array.from(matched);
+}
+
+export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch || '');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [expandedHospital, setExpandedHospital] = useState<string | null>(null);
@@ -54,6 +106,7 @@ export const HospitalNetwork = () => {
   const [activeTab, setActiveTab] = useState('list');
   const [selectedMarker, setSelectedMarker] = useState<Hospital | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [symptomSpecializations, setSymptomSpecializations] = useState<string[]>([]);
 
   const getUserLocation = () => {
     if (navigator.geolocation) {
@@ -76,6 +129,14 @@ export const HospitalNetwork = () => {
       ? `https://www.google.com/maps/dir/${origin}/${dest}`
       : `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
   };
+
+  // When initialSearch (symptoms) is provided, extract matching specializations
+  useEffect(() => {
+    if (initialSearch) {
+      const matched = getSpecializationsFromSymptoms(initialSearch);
+      setSymptomSpecializations(matched);
+    }
+  }, [initialSearch]);
 
   useEffect(() => {
     fetchData();
@@ -127,17 +188,42 @@ export const HospitalNetwork = () => {
     }
   };
 
-  const filteredHospitals = hospitals.filter(hospital => {
-    const matchesSearch = hospital.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      hospital.address.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
-    
-    const matchesSpecialization = selectedSpecialization === 'all' || 
-      hospital.specializations?.some(s => s.id === selectedSpecialization);
+  const filteredHospitals = (() => {
+    let results = hospitals.filter(hospital => {
+      const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
+      const matchesSpecialization = selectedSpecialization === 'all' || 
+        hospital.specializations?.some(s => s.id === selectedSpecialization);
 
-    return matchesSearch && matchesType && matchesSpecialization;
-  });
+      // When symptom-based filtering is active, match by specialization names
+      if (symptomSpecializations.length > 0 && !searchQuery) {
+        const matchesSymptom = hospital.specializations?.some(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        );
+        return matchesSymptom && matchesType && matchesSpecialization;
+      }
+
+      const matchesSearch = !searchQuery || 
+        hospital.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        hospital.address.toLowerCase().includes(searchQuery.toLowerCase());
+
+      return matchesSearch && matchesType && matchesSpecialization;
+    });
+
+    // Sort symptom-matched hospitals: those matching more specializations first
+    if (symptomSpecializations.length > 0) {
+      results.sort((a, b) => {
+        const aCount = a.specializations?.filter(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        ).length || 0;
+        const bCount = b.specializations?.filter(s => 
+          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
+        ).length || 0;
+        return bCount - aCount;
+      });
+    }
+
+    return results;
+  })();
 
   const hospitalsWithLocation = filteredHospitals.filter(h => h.latitude && h.longitude);
   const displayedHospitals = filteredHospitals.slice(0, visibleCount);
@@ -331,6 +417,26 @@ export const HospitalNetwork = () => {
         <CardDescription>
           Access to {hospitals.length} top hospitals and healthcare facilities in Hyderabad, Telangana
         </CardDescription>
+        {symptomSpecializations.length > 0 && (
+          <div className="mt-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
+            <p className="text-sm font-medium text-primary mb-1">
+              🏥 Showing hospitals matching your symptoms
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {symptomSpecializations.map((spec) => (
+                <Badge key={spec} variant="secondary" className="text-xs">
+                  {spec}
+                </Badge>
+              ))}
+            </div>
+            <button 
+              onClick={() => { setSymptomSpecializations([]); setSearchQuery(''); }}
+              className="text-xs text-muted-foreground hover:text-foreground mt-1 underline"
+            >
+              Clear symptom filter
+            </button>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Filters */}

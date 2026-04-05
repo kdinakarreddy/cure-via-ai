@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Calendar, Plus, Heart, Pill, Stethoscope, Activity, Phone, Dumbbell, Info, Users, Code, Palette, TestTube, Rocket } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -44,11 +44,14 @@ const heroImages = [{
   alt: "Personalized Health"
 }];
 const Dashboard = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const symptomQuery = searchParams.get('symptoms') || '';
   const [symptomInput, setSymptomInput] = useState('');
   const [userName, setUserName] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
   const healthProfileRef = useRef<HTMLElement>(null);
+  const hospitalRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
   const {
     toast
@@ -65,6 +68,15 @@ const Dashboard = () => {
       });
     }
   }, [session, isLoading, navigate]);
+
+  // Auto-scroll to hospital section when coming from symptom checker
+  useEffect(() => {
+    if (symptomQuery && hospitalRef.current) {
+      setTimeout(() => {
+        hospitalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 500);
+    }
+  }, [symptomQuery]);
   useEffect(() => {
     const fetchUserName = async () => {
       if (user) {
@@ -266,10 +278,13 @@ const Dashboard = () => {
       </section>
 
       {/* Health Analytics & Hospital Network */}
-      <section className="container mx-auto px-4 py-8 relative z-10">
+      <section ref={hospitalRef} className="container mx-auto px-4 py-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <HealthAnalyticsCompact />
-          <HospitalNetworkCompact />
+          <HospitalNetworkCompact 
+            initialSearch={symptomQuery} 
+            autoOpen={!!symptomQuery} 
+          />
         </div>
       </section>
 
