@@ -235,7 +235,11 @@ const SymptomChecker = () => {
             <div className="max-w-3xl mx-auto space-y-4">
               {messages.map((msg, idx) => {
                 const isLastAssistant = msg.role === 'assistant' && !messages.slice(idx + 1).some(m => m.role === 'assistant');
-                const conversationText = messages.slice(0, idx + 1).map(m => m.content).join(' ');
+                const symptomText = messages
+                  .slice(0, idx + 1)
+                  .filter(m => m.role === 'user')
+                  .map(m => m.content)
+                  .join(', ');
                 return (
                   <div key={idx}>
                     <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -247,8 +251,8 @@ const SymptomChecker = () => {
                     </div>
                     {isLastAssistant && (
                       <HospitalSuggestions
-                        symptoms={conversationText}
-                        visible={true}
+                        symptoms={symptomText}
+                        visible={!!symptomText}
                       />
                     )}
                   </div>
