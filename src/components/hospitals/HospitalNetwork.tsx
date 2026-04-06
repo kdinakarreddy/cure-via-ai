@@ -98,7 +98,7 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState(initialSearch || '');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
   const [expandedHospital, setExpandedHospital] = useState<string | null>(null);
@@ -132,10 +132,10 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
 
   // When initialSearch (symptoms) is provided, extract matching specializations
   useEffect(() => {
-    if (initialSearch) {
-      const matched = getSpecializationsFromSymptoms(initialSearch);
-      setSymptomSpecializations(matched);
-    }
+    const matched = initialSearch ? getSpecializationsFromSymptoms(initialSearch) : [];
+    setSymptomSpecializations(matched);
+    setSearchQuery('');
+    setVisibleCount(6);
   }, [initialSearch]);
 
   useEffect(() => {
@@ -189,22 +189,25 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
   };
 
   const filteredHospitals = (() => {
+    const normalizedSearch = searchQuery.trim().toLowerCase();
+    const hasTextSearch = normalizedSearch.length > 0;
+
     let results = hospitals.filter(hospital => {
       const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
       const matchesSpecialization = selectedSpecialization === 'all' || 
         hospital.specializations?.some(s => s.id === selectedSpecialization);
 
       // When symptom-based filtering is active, match by specialization names
-      if (symptomSpecializations.length > 0 && !searchQuery) {
+      if (symptomSpecializations.length > 0 && !hasTextSearch) {
         const matchesSymptom = hospital.specializations?.some(s => 
           symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
         );
         return matchesSymptom && matchesType && matchesSpecialization;
       }
 
-      const matchesSearch = !searchQuery || 
-        hospital.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        hospital.address.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSearch = !hasTextSearch || 
+        hospital.name.toLowerCase().includes(normalizedSearch) ||
+        hospital.address.toLowerCase().includes(normalizedSearch);
 
       return matchesSearch && matchesType && matchesSpecialization;
     });
