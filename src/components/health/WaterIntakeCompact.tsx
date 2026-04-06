@@ -51,7 +51,7 @@ export const WaterIntakeCompact = () => {
             {
               user_id: user.id,
               tracker_type: 'water',
-              log_date: new Date().toISOString().split('T')[0],
+              log_date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })(),
               value: total,
               unit: 'glasses',
               updated_at: new Date().toISOString(),

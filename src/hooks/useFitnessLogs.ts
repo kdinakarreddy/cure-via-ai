@@ -3,6 +3,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { TrackerType } from './useFitnessPreferences';
 
+/** Return today's date as YYYY-MM-DD in the user's local timezone */
+const localDateString = (d: Date = new Date()): string => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export interface DailyLog {
   tracker_type: TrackerType;
   log_date: string;
@@ -17,11 +25,10 @@ export const useFitnessLogs = () => {
 
   const getWeekStart = () => {
     const now = new Date();
-    const day = now.getDay();
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-    const monday = new Date(now.setDate(diff));
-    monday.setHours(0, 0, 0, 0);
-    return monday.toISOString().split('T')[0];
+    const day = now.getDay(); // 0=Sun … 6=Sat
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Monday
+    const monday = new Date(now.getFullYear(), now.getMonth(), diff);
+    return localDateString(monday);
   };
 
   const loadWeeklyLogs = useCallback(async () => {
@@ -50,7 +57,7 @@ export const useFitnessLogs = () => {
 
   const logActivity = async (trackerType: TrackerType, value: number, unit: string) => {
     if (!user) return;
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDateString();
 
     try {
       // Upsert: add to existing value for today
@@ -82,7 +89,7 @@ export const useFitnessLogs = () => {
   };
 
   const getTodayValue = (trackerType: TrackerType): number => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDateString();
     return weeklyLogs.find(
       l => l.tracker_type === trackerType && l.log_date === today
     )?.value || 0;
