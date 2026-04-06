@@ -46,7 +46,7 @@ export const FitnessWeeklySummary = () => {
     for (let i = 0; i < 7; i++) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       const hasLog = weeklyLogs.some(l => l.tracker_type === trackerType && l.log_date === dateStr && Number(l.value) > 0);
       if (hasLog) streak++;
       else break;
@@ -65,7 +65,7 @@ export const FitnessWeeklySummary = () => {
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(monday);
       d.setDate(d.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       return weeklyLogs.some(l => l.tracker_type === trackerType && l.log_date === dateStr && Number(l.value) > 0);
     });
   };
