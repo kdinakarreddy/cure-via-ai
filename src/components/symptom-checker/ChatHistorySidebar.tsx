@@ -226,7 +226,7 @@ export function ChatHistorySidebar({
                             <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-50" />
                             <span className="truncate flex-1">{session.preview}</span>
                             <button
-                              onClick={(e) => handleDelete(e, session.id)}
+                              onClick={(e) => handleDeleteClick(e, session.id)}
                               className="p-1 rounded hover:bg-destructive/10 text-destructive shrink-0 transition-colors"
                               title="Delete conversation"
                             >
