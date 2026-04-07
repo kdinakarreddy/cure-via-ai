@@ -6,6 +6,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, isToday, isYesterday, subDays, isAfter } from 'date-fns';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface Session {
   id: string;
@@ -60,6 +64,7 @@ export function ChatHistorySidebar({
   const [isLoading, setIsLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const fetchSessions = async () => {
     setIsLoading(true);
@@ -111,15 +116,20 @@ export function ChatHistorySidebar({
     fetchSessions();
   }, [refreshTrigger]);
 
-  const handleDelete = async (e: React.MouseEvent, sessionId: string) => {
+  const handleDeleteClick = (e: React.MouseEvent, sessionId: string) => {
     e.stopPropagation();
-    setDeletingId(sessionId);
+    setConfirmDeleteId(sessionId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteId) return;
+    setDeletingId(confirmDeleteId);
+    setConfirmDeleteId(null);
     try {
-      // Delete messages first (cascade should handle but be safe)
-      await supabase.from('symptom_messages').delete().eq('session_id', sessionId);
-      await supabase.from('symptom_sessions').delete().eq('id', sessionId);
-      setSessions(prev => prev.filter(s => s.id !== sessionId));
-      if (activeSessionId === sessionId) {
+      await supabase.from('symptom_messages').delete().eq('session_id', confirmDeleteId);
+      await supabase.from('symptom_sessions').delete().eq('id', confirmDeleteId);
+      setSessions(prev => prev.filter(s => s.id !== confirmDeleteId));
+      if (activeSessionId === confirmDeleteId) {
         onNewChat();
       }
     } catch (err) {
@@ -216,7 +226,7 @@ export function ChatHistorySidebar({
                             <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-50" />
                             <span className="truncate flex-1">{session.preview}</span>
                             <button
-                              onClick={(e) => handleDelete(e, session.id)}
+                              onClick={(e) => handleDeleteClick(e, session.id)}
                               className="p-1 rounded hover:bg-destructive/10 text-destructive shrink-0 transition-colors"
                               title="Delete conversation"
                             >
@@ -237,6 +247,24 @@ export function ChatHistorySidebar({
           </motion.aside>
         )}
       </AnimatePresence>
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={!!confirmDeleteId} onOpenChange={(open) => !open && setConfirmDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this conversation and all its messages. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
