@@ -513,35 +513,59 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
           </TabsList>
 
           <TabsContent value="list" className="mt-4">
-            {/* Hospital Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <AnimatePresence>
-                {displayedHospitals.map((hospital, index) => (
-                  <HospitalCard key={hospital.id} hospital={hospital} index={index} />
-                ))}
-              </AnimatePresence>
-            </div>
-
-            {/* Load More / Show Less */}
-            {filteredHospitals.length > 6 && (
-              <div className="flex justify-center gap-4 mt-6">
-                {visibleCount < filteredHospitals.length && (
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setVisibleCount(prev => prev + 6)}
+            {filteredHospitals.length === 0 ? (
+              <div className="text-center py-12">
+                <Building2 className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
+                <p className="text-lg font-medium text-muted-foreground">No hospitals found</p>
+                <p className="text-sm text-muted-foreground/60 mt-1">
+                  {symptomSpecializations.length > 0
+                    ? 'No hospitals match the detected specializations. Try clearing the symptom filter.'
+                    : 'Try adjusting your search or filters.'}
+                </p>
+                {symptomSpecializations.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-4"
+                    onClick={() => { setSymptomSpecializations([]); setSearchQuery(''); }}
                   >
-                    Load More ({filteredHospitals.length - visibleCount} remaining)
-                  </Button>
-                )}
-                {visibleCount > 6 && (
-                  <Button 
-                    variant="ghost" 
-                    onClick={() => setVisibleCount(6)}
-                  >
-                    Show Less
+                    Clear symptom filter
                   </Button>
                 )}
               </div>
+            ) : (
+              <>
+                {/* Hospital Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <AnimatePresence>
+                    {displayedHospitals.map((hospital, index) => (
+                      <HospitalCard key={hospital.id} hospital={hospital} index={index} />
+                    ))}
+                  </AnimatePresence>
+                </div>
+
+                {/* Load More / Show Less */}
+                {filteredHospitals.length > 6 && (
+                  <div className="flex justify-center gap-4 mt-6">
+                    {visibleCount < filteredHospitals.length && (
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setVisibleCount(prev => prev + 6)}
+                      >
+                        Load More ({filteredHospitals.length - visibleCount} remaining)
+                      </Button>
+                    )}
+                    {visibleCount > 6 && (
+                      <Button 
+                        variant="ghost" 
+                        onClick={() => setVisibleCount(6)}
+                      >
+                        Show Less
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </TabsContent>
 
