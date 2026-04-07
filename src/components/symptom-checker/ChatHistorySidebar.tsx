@@ -116,15 +116,20 @@ export function ChatHistorySidebar({
     fetchSessions();
   }, [refreshTrigger]);
 
-  const handleDelete = async (e: React.MouseEvent, sessionId: string) => {
+  const handleDeleteClick = (e: React.MouseEvent, sessionId: string) => {
     e.stopPropagation();
-    setDeletingId(sessionId);
+    setConfirmDeleteId(sessionId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteId) return;
+    setDeletingId(confirmDeleteId);
+    setConfirmDeleteId(null);
     try {
-      // Delete messages first (cascade should handle but be safe)
-      await supabase.from('symptom_messages').delete().eq('session_id', sessionId);
-      await supabase.from('symptom_sessions').delete().eq('id', sessionId);
-      setSessions(prev => prev.filter(s => s.id !== sessionId));
-      if (activeSessionId === sessionId) {
+      await supabase.from('symptom_messages').delete().eq('session_id', confirmDeleteId);
+      await supabase.from('symptom_sessions').delete().eq('id', confirmDeleteId);
+      setSessions(prev => prev.filter(s => s.id !== confirmDeleteId));
+      if (activeSessionId === confirmDeleteId) {
         onNewChat();
       }
     } catch (err) {
