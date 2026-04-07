@@ -199,9 +199,12 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
 
       // When symptom-based filtering is active, match by specialization names
       if (symptomSpecializations.length > 0 && !hasTextSearch) {
-        const matchesSymptom = hospital.specializations?.some(s => 
-          symptomSpecializations.some(ss => s.name.toLowerCase().includes(ss.toLowerCase()))
-        );
+        const matchesSymptom = hospital.specializations?.some(s => {
+          const specName = s.name.toLowerCase();
+          return symptomSpecializations.some(ss => 
+            specName.includes(ss.toLowerCase()) || ss.toLowerCase().includes(specName)
+          );
+        });
         return matchesSymptom && matchesType && matchesSpecialization;
       }
 
@@ -211,6 +214,16 @@ export const HospitalNetwork = ({ initialSearch }: HospitalNetworkProps) => {
 
       return matchesSearch && matchesType && matchesSpecialization;
     });
+
+    // If symptom filter yields no results, fall back to all hospitals (with type/spec filters)
+    if (symptomSpecializations.length > 0 && results.length === 0 && !hasTextSearch) {
+      results = hospitals.filter(hospital => {
+        const matchesType = selectedType === 'all' || hospital.hospital_type === selectedType;
+        const matchesSpecialization = selectedSpecialization === 'all' || 
+          hospital.specializations?.some(s => s.id === selectedSpecialization);
+        return matchesType && matchesSpecialization;
+      });
+    }
 
     // Sort symptom-matched hospitals: those matching more specializations first
     if (symptomSpecializations.length > 0) {
